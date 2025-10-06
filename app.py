@@ -34,14 +34,31 @@ def get_connection():
             f"DATABASE={DB_CONFIG['database']};"
             f"UID={DB_CONFIG['username']};"
             f"PWD={DB_CONFIG['password']};"
+            f"TIMEOUT=30;"  # 接続タイムアウトを30秒に設定
         )
         # データベースに接続
         return pyodbc.connect(conn_str)
     except pyodbc.Error as ex:
-        # 接続エラーが発生した場合、エラーメッセージを表示してアプリを停止
-        sqlstate = ex.args[0]
-        st.error(f"データベース接続に失敗しました。: {sqlstate}")
-        st.error("接続設定（ドライバ、サーバー名、DB名、ユーザー名、パスワード）を確認してください。")
+        # 接続エラーが発生した場合、詳細なエラーメッセージと解決策のヒントを表示してアプリを停止
+        st.error("データベース接続に失敗しました。")
+        st.error(f"エラー詳細: {ex}")
+        st.info(
+            """
+            **接続問題を解決するためのヒント:**
+
+            1.  **ODBCドライバの確認:**
+                - `app.py`の`DB_CONFIG['driver']`で指定されているドライバ (`{SQL Server}`) が、お使いの環境にインストールされているか確認してください。
+                - 不明な場合は、`ODBC Driver 17 for SQL Server` や `ODBC Driver 18 for SQL Server` など、より具体的なドライバ名に変更してみてください。
+
+            2.  **サーバー接続の確認:**
+                - サーバーのIPアドレス (`192.168.1.97`) が正しいか確認してください。
+                - このアプリケーションが動作しているマシンから、データベースサーバーへネットワーク的に到達可能か（例: `ping`コマンド）確認してください。
+                - ファイアウォールがSQL Serverのポート（デフォルト: 1433）への接続をブロックしていないか確認してください。
+
+            3.  **認証情報の確認:**
+                - データベース名、ユーザー名、パスワードが正しいか確認してください。
+            """
+        )
         st.stop()
     except Exception as e:
         st.error(f"予期せぬエラーが発生しました: {e}")
